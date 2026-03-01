@@ -1,0 +1,31 @@
+version: '3.9'
+
+services:
+  segmentation:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: segmentation
+    ports:
+      - "5005:5005"
+    environment:
+      - FLASK_ENV=production
+      - DEBUG=false
+      - PORT=5005
+      - DATABASE_URL=sqlite:///segmentation.db
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5005/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - segmentation-network
+
+networks:
+  segmentation-network:
+    driver: bridge
